@@ -34,7 +34,7 @@ export async function POST(req: Request) {
           Previous context: ${conversationHistory.map(m => `${m.role}: ${m.content}`).join('\n')}`;
 
                     const { text: textA } = await generateText({
-                        model: openrouter('x-ai/grok-beta'),
+                        model: openrouter('x-ai/grok-4.1-fast'),
                         system: DEBATER_SYSTEM_PROMPT.replace('{choice}', choiceA).replace('{opponent}', choiceB).replace('{topic}', topic),
                         prompt: promptA,
                         tools: { search: searchTool },
@@ -42,6 +42,7 @@ export async function POST(req: Request) {
                         maxSteps: 3, // Allow tool usage steps
                     });
 
+                    console.log(`Round ${i} - ${choiceA} generated:`, textA);
                     conversationHistory.push({ role: choiceA, content: textA });
                     sendEvent('message', { speaker: choiceA, content: textA, round: i });
 
@@ -51,14 +52,14 @@ export async function POST(req: Request) {
           Previous context: ${conversationHistory.map(m => `${m.role}: ${m.content}`).join('\n')}`;
 
                     const { text: textB } = await generateText({
-                        model: openrouter('x-ai/grok-beta'),
+                        model: openrouter('x-ai/grok-4.1-fast'),
                         system: DEBATER_SYSTEM_PROMPT.replace('{choice}', choiceB).replace('{opponent}', choiceA).replace('{topic}', topic),
                         prompt: promptB,
                         tools: { search: searchTool },
                         // @ts-ignore
                         maxSteps: 3,
                     });
-
+                    console.log(`Round ${i} - ${choiceB} generated:`, textB);
                     conversationHistory.push({ role: choiceB, content: textB });
                     sendEvent('message', { speaker: choiceB, content: textB, round: i });
                 }
@@ -69,7 +70,7 @@ export async function POST(req: Request) {
         History: ${conversationHistory.map(m => `${m.role}: ${m.content}`).join('\n')}`;
 
                 const { text: verdict } = await generateText({
-                    model: openrouter('x-ai/grok-beta'),
+                    model: openrouter('x-ai/grok-4.1-fast'),
                     system: JUDGE_SYSTEM_PROMPT.replace('{topic}', topic).replace('{choiceA}', choiceA).replace('{choiceB}', choiceB),
                     prompt: judgePrompt,
                 });
