@@ -1,9 +1,14 @@
-import { openai } from '@ai-sdk/openai';
+import { createOpenAI } from '@ai-sdk/openai';
 import { generateText, tool } from 'ai';
 import { searchTool } from '@/lib/tools';
 import { DEBATER_SYSTEM_PROMPT, JUDGE_SYSTEM_PROMPT } from '@/lib/agents';
 
 export const maxDuration = 60; // Allow longer timeout for debate
+
+const openrouter = createOpenAI({
+    apiKey: process.env.OPENROUTER_API_KEY,
+    baseURL: process.env.OPENROUTER_BASE_URL || 'https://openrouter.ai/api/v1',
+});
 
 export async function POST(req: Request) {
     const { topic, choiceA, choiceB, rounds = 2 } = await req.json();
@@ -29,7 +34,7 @@ export async function POST(req: Request) {
           Previous context: ${conversationHistory.map(m => `${m.role}: ${m.content}`).join('\n')}`;
 
                     const { text: textA } = await generateText({
-                        model: openai('gpt-4o'),
+                        model: openrouter('x-ai/grok-beta'),
                         system: DEBATER_SYSTEM_PROMPT.replace('{choice}', choiceA).replace('{opponent}', choiceB).replace('{topic}', topic),
                         prompt: promptA,
                         tools: { search: searchTool },
@@ -46,7 +51,7 @@ export async function POST(req: Request) {
           Previous context: ${conversationHistory.map(m => `${m.role}: ${m.content}`).join('\n')}`;
 
                     const { text: textB } = await generateText({
-                        model: openai('gpt-4o'),
+                        model: openrouter('x-ai/grok-beta'),
                         system: DEBATER_SYSTEM_PROMPT.replace('{choice}', choiceB).replace('{opponent}', choiceA).replace('{topic}', topic),
                         prompt: promptB,
                         tools: { search: searchTool },
@@ -64,7 +69,7 @@ export async function POST(req: Request) {
         History: ${conversationHistory.map(m => `${m.role}: ${m.content}`).join('\n')}`;
 
                 const { text: verdict } = await generateText({
-                    model: openai('gpt-4o'),
+                    model: openrouter('x-ai/grok-beta'),
                     system: JUDGE_SYSTEM_PROMPT.replace('{topic}', topic).replace('{choiceA}', choiceA).replace('{choiceB}', choiceB),
                     prompt: judgePrompt,
                 });
