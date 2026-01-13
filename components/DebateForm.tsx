@@ -3,6 +3,10 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowRight, Swords } from 'lucide-react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
 
 interface DebateFormProps {
     onSubmit: (data: { topic: string; choiceA: string; choiceB: string }) => void;
@@ -25,63 +29,67 @@ export default function DebateForm({ onSubmit, isLoading }: DebateFormProps) {
         <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="w-full max-w-md mx-auto p-8 rounded-2xl glass-panel"
         >
-            <div className="flex justify-center mb-6">
-                <div className="p-3 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full neon-glow">
-                    <Swords className="w-8 h-8 text-white" />
-                </div>
-            </div>
-
-            <h2 className="text-2xl font-bold text-center mb-6 gradient-text">Start a Debate</h2>
-
-            <form onSubmit={handleSubmit} className="space-y-4">
-                <div>
-                    <label className="block text-sm font-medium text-gray-400 mb-1">The Dilemma (Topic)</label>
-                    <input
-                        type="text"
-                        value={topic}
-                        onChange={(e) => setTopic(e.target.value)}
-                        placeholder="e.g. Best Smartphone for Photography"
-                        className="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all text-white placeholder-gray-600"
-                        required
-                    />
-                </div>
-
-                <div className="grid grid-cols-2 gap-4">
-                    <div>
-                        <label className="block text-sm font-medium text-gray-400 mb-1">Choice A</label>
-                        <input
-                            type="text"
-                            value={choiceA}
-                            onChange={(e) => setChoiceA(e.target.value)}
-                            placeholder="e.g. iPhone 15"
-                            className="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all text-white placeholder-gray-600"
-                            required
-                        />
+            <Card className="w-full max-w-md mx-auto glass-panel border-white/10 bg-black/20 text-foreground">
+                <CardHeader className="space-y-4 text-center pb-2">
+                    <div className="mx-auto p-3 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full neon-glow w-fit">
+                        <Swords className="w-8 h-8 text-white" />
                     </div>
-                    <div>
-                        <label className="block text-sm font-medium text-gray-400 mb-1">Choice B</label>
-                        <input
-                            type="text"
-                            value={choiceB}
-                            onChange={(e) => setChoiceB(e.target.value)}
-                            placeholder="e.g. Pixel 8"
-                            className="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-purple-500 transition-all text-white placeholder-gray-600"
-                            required
-                        />
-                    </div>
-                </div>
+                    <CardTitle className="text-2xl font-bold gradient-text">Start a Debate</CardTitle>
+                </CardHeader>
+                <CardContent>
+                    <form onSubmit={handleSubmit} className="space-y-6">
+                        <div className="space-y-2">
+                            <Label htmlFor="topic" className="text-gray-400">The Dilemma (Topic)</Label>
+                            <Input
+                                id="topic"
+                                type="text"
+                                value={topic}
+                                onChange={(e) => setTopic(e.target.value)}
+                                placeholder="e.g. Best Smartphone for Photography"
+                                className="bg-white/5 border-white/10 focus-visible:ring-blue-500 text-white placeholder:text-gray-600 h-12"
+                                required
+                            />
+                        </div>
 
-                <button
-                    type="submit"
-                    disabled={isLoading}
-                    className="w-full bg-gradient-to-r from-blue-600 to-purple-600 text-white font-bold py-3 rounded-lg hover:opacity-90 transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed mt-4"
-                >
-                    {isLoading ? 'Initializing Agents...' : 'Initiate Debate'}
-                    {!isLoading && <ArrowRight className="w-4 h-4" />}
-                </button>
-            </form>
+                        <div className="grid grid-cols-2 gap-4">
+                            <div className="space-y-2">
+                                <Label htmlFor="choiceA" className="text-gray-400">Choice A</Label>
+                                <Input
+                                    id="choiceA"
+                                    type="text"
+                                    value={choiceA}
+                                    onChange={(e) => setChoiceA(e.target.value)}
+                                    placeholder="e.g. iPhone 15"
+                                    className="bg-white/5 border-white/10 focus-visible:ring-blue-500 text-white placeholder:text-gray-600 h-12"
+                                    required
+                                />
+                            </div>
+                            <div className="space-y-2">
+                                <Label htmlFor="choiceB" className="text-gray-400">Choice B</Label>
+                                <Input
+                                    id="choiceB"
+                                    type="text"
+                                    value={choiceB}
+                                    onChange={(e) => setChoiceB(e.target.value)}
+                                    placeholder="e.g. Pixel 8"
+                                    className="bg-white/5 border-white/10 focus-visible:ring-purple-500 text-white placeholder:text-gray-600 h-12"
+                                    required
+                                />
+                            </div>
+                        </div>
+
+                        <Button
+                            type="submit"
+                            disabled={isLoading}
+                            className="w-full bg-gradient-to-r from-blue-600 to-purple-600 hover:opacity-90 transition-all h-12 text-lg font-bold"
+                        >
+                            {isLoading ? 'Initializing Agents...' : 'Initiate Debate'}
+                            {!isLoading && <ArrowRight className="w-5 h-5 ml-2" />}
+                        </Button>
+                    </form>
+                </CardContent>
+            </Card>
         </motion.div>
     );
 }

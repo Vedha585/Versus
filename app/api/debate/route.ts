@@ -1,14 +1,9 @@
-import { createOpenAI } from '@ai-sdk/openai';
-import { generateText, tool } from 'ai';
+import { google } from '@ai-sdk/google';
+import { generateText, stepCountIs } from 'ai';
 import { searchTool } from '@/lib/tools';
 import { DEBATER_SYSTEM_PROMPT, JUDGE_SYSTEM_PROMPT } from '@/lib/agents';
 
 export const maxDuration = 60; // Allow longer timeout for debate
-
-const openrouter = createOpenAI({
-    apiKey: process.env.OPENROUTER_API_KEY,
-    baseURL: process.env.OPENROUTER_BASE_URL || 'https://openrouter.ai/api/v1',
-});
 
 export async function POST(req: Request) {
     const { topic, choiceA, choiceB, rounds = 2 } = await req.json();
@@ -34,12 +29,11 @@ export async function POST(req: Request) {
           Previous context: ${conversationHistory.map(m => `${m.role}: ${m.content}`).join('\n')}`;
 
                     const { text: textA } = await generateText({
-                        model: openrouter('x-ai/grok-4.1-fast'),
+                        model: google("gemini-flash-latest"),
                         system: DEBATER_SYSTEM_PROMPT.replace('{choice}', choiceA).replace('{opponent}', choiceB).replace('{topic}', topic),
                         prompt: promptA,
                         tools: { search: searchTool },
-                        // @ts-ignore
-                        maxSteps: 3, // Allow tool usage steps
+                        stopWhen: stepCountIs(3),
                     });
 
                     console.log(`Round ${i} - ${choiceA} generated:`, textA);
@@ -52,12 +46,11 @@ export async function POST(req: Request) {
           Previous context: ${conversationHistory.map(m => `${m.role}: ${m.content}`).join('\n')}`;
 
                     const { text: textB } = await generateText({
-                        model: openrouter('x-ai/grok-4.1-fast'),
+                        model: google('gemini-flash-latest'),
                         system: DEBATER_SYSTEM_PROMPT.replace('{choice}', choiceB).replace('{opponent}', choiceA).replace('{topic}', topic),
                         prompt: promptB,
                         tools: { search: searchTool },
-                        // @ts-ignore
-                        maxSteps: 3,
+                        stopWhen: stepCountIs(3),
                     });
                     console.log(`Round ${i} - ${choiceB} generated:`, textB);
                     conversationHistory.push({ role: choiceB, content: textB });
@@ -70,7 +63,7 @@ export async function POST(req: Request) {
         History: ${conversationHistory.map(m => `${m.role}: ${m.content}`).join('\n')}`;
 
                 const { text: verdict } = await generateText({
-                    model: openrouter('x-ai/grok-4.1-fast'),
+                    model: google('gemini-flash-latest'),
                     system: JUDGE_SYSTEM_PROMPT.replace('{topic}', topic).replace('{choiceA}', choiceA).replace('{choiceB}', choiceB),
                     prompt: judgePrompt,
                 });
